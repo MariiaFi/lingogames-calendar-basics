@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Польский Календарь - Обучающая Игра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8A84FF;
+            --secondary: #FF6584;
+            --success: #4CAF50;
+            --warning: #FFB74D;
+            --bg: #f8f9ff;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text: #333;
+            --shadow: rgba(108, 99, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7ff 0%, #e3e6ff 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .subtitle {
+            color: var(--primary-light);
+            font-size: 1.1rem;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--primary-light);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .game-area {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            min-height: 500px;
+            margin-bottom: 25px;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .mode-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .mode-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .mode-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .mode-desc {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .question-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--primary);
+            min-height: 60px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 18px;
+            background: white;
+            border: 2px solid #e0e0ff;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: #E8F5E9;
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .option-btn.incorrect {
+            background: #FFEBEE;
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .drag-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .drag-item {
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            cursor: move;
+            text-align: center;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .drag-item:hover {
+            transform: scale(1.02);
+        }
+
+        .drop-zone {
+            min-height: 80px;
+            border: 2px dashed var(--primary-light);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(108, 99, 255, 0.03);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e0ff;
+            border-radius: 5px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #f0f2ff;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #E8F5E9;
+            color: var(--success);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #FFEBEE;
+            color: var(--secondary);
+            display: block;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: bold;
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calendar-alt"></i> Польский Календарь</h1>
+            <p class="subtitle">Интерактивная игра для изучения дней недели, месяцев и времён года</p>
+        </header>
+
+        <div class="game-info">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Очки</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="streak">0</div>
+                    <div class="stat-label">Серия</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="correct">0</div>
+                    <div class="stat-label">Правильно</div>
+                </div>
+            </div>
+            <div class="timer" id="timer">Время: 0с</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="days">📅 Дни недели</button>
+            <button class="tab" data-tab="months">🗓️ Месяцы</button>
+            <button class="tab" data-tab="seasons">🌤️ Времена года</button>
+        </div>
+
+        <div class="game-area">
+            <div id="days-tab" class="tab-content">
+                <div class="mode-selector">
+                    <div class="mode-card" data-mode="order">
+                        <div class="mode-icon"><i class="fas fa-sort-amount-down"></i></div>
+                        <h3 class="mode-title">🔀 Собери неделю</h3>
+                        <p class="mode-desc">Расставь дни недели в правильном порядке</p>
+                    </div>
+                    <div class="mode-card" data-mode="beforeAfter">
+                        <div class="mode-icon"><i class="fas fa-question-circle"></i></div>
+                        <h3 class="mode-title">❓ Вопрос дня</h3>
+                        <p class="mode-desc">Какой день идёт после/перед указанного?</p>
+                    </div>
+                    <div class="mode-card" data-mode="activities">
+                        <div class="mode-icon"><i class="fas fa-calendar-check"></i></div>
+                        <h3 class="mode-title">🧠 Выбор ситуации</h3>
+                        <p class="mode-desc">В какой день обычно происходит событие?</p>
+                    </div>
+                    <div class="mode-card" data-mode="quiz">
+                        <div class="mode-icon"><i class="fas fa-bolt"></i></div>
+                        <h3 class="mode-title">⚡ Быстрый раунд</h3>
+                        <p class="mode-desc">10 случайных вопросов на время</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="months-tab" class="tab-content" style="display: none;">
+                <div class="mode-selector">
+                    <div class="mode-card" data-mode="monthsOrder">
+                        <div class="mode-icon"><i class="fas fa-calendar-day"></i></div>
+                        <h3 class="mode-title">🧩 Собери год</h3>
+                        <p class="mode-desc">Расположи месяцы в правильном порядке</p>
+                    </div>
+                    <div class="mode-card" data-mode="associations">
+                        <div class="mode-icon"><i class="fas fa-brain"></i></div>
+                        <h3 class="mode-title">🌡️ Ассоциации</h3>
+                        <p class="mode-desc">Выбери месяц по описанию погоды и событий</p>
+                    </div>
+                    <div class="mode-card" data-mode="seasonMatch">
+                        <div class="mode-icon"><i class="fas fa-snowflake"></i></div>
+                        <h3 class="mode-title">❄️☀️ Месяц → сезон</h3>
+                        <p class="mode-desc">Сопоставь месяц с временем года</p>
+                    </div>
+                    <div class="mode-card" data-mode="monthsQuiz">
+                        <div class="mode-icon"><i class="fas fa-list-check"></i></div>
+                        <h3 class="mode-title">🎯 Квиз месяцев</h3>
+                        <p class="mode-desc">Множественный выбор по теме месяцев</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seasons-tab" class="tab-content" style="display: none;">
+                <div class="mode-selector">
+                    <div class="mode-card" data-mode="oddOneOut">
+                        <div class="mode-icon"><i class="fas fa-times-circle"></i></div>
+                        <h3 class="mode-title">🧠 Что лишнее?</h3>
+                        <p class="mode-desc">Найди элемент, не относящийся к времени года</p>
+                    </div>
+                    <div class="mode-card" data-mode="connect">
+                        <div class="mode-icon"><i class="fas fa-link"></i></div>
+                        <h3 class="mode-title">🔗 Соедини правильно</h3>
+                        <p class="mode-desc">Сопоставь время года с его месяцами</p>
+                    </div>
+                    <div class="mode-card" data-mode="situations">
+                        <div class="mode-icon"><i class="fas fa-sun"></i></div>
+                        <h3 class="mode-title">🌦️ Ситуационные вопросы</h3>
+                        <p class="mode-desc">Когда мы делаем определённые действия?</p>
+                    </div>
+                    <div class="mode-card" data-mode="visual">
+                        <div class="mode-icon"><i class="fas fa-images"></i></div>
+                        <h3 class="mode-title">🖼️ Визуальный выбор</h3>
+                        <p class="mode-desc">Выбери время года по описанию или символу</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-screen" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="question-container">
+                    <div class="question-text" id="question-text"></div>
+                    <div class="options-container" id="options-container"></div>
+                    <div class="drag-container" id="drag-container" style="display: none;"></div>
+                    <div class="drop-zone" id="drop-zone" style="display: none;"></div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="controls">
+                        <button class="btn btn-primary" id="next-btn" style="display: none;">Далее ➔</button>
+                        <button class="btn btn-secondary" id="restart-btn">Начать заново</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-screen" class="result-screen" style="display: none;">
+                <div class="result-icon"><i class="fas fa-trophy"></i></div>
+                <h2 class="result-title">Поздравляем!</h2>
+                <div class="result-score" id="final-score">0</div>
+                <p id="result-message">Отличный результат!</p>
+                <div class="controls">
+                    <button class="btn btn-primary" id="play-again-btn">Играть ещё раз</button>
+                    <button class="btn btn-secondary" id="back-to-menu-btn">Вернуться в меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные игры (польские слова)
+        const gameData = {
+            days: ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'],
+            daysShort: ['pon', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'],
+            months: ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'],
+            seasons: ['wiosna', 'lato', 'jesień', 'zima'],
+            seasonMonths: {
+                wiosna: ['marzec', 'kwiecień', 'maj'],
+                lato: ['czerwiec', 'lipiec', 'sierpień'],
+                jesień: ['wrzesień', 'październik', 'listopad'],
+                zima: ['grudzień', 'styczeń', 'luty']
+            }
+        };
+
+        // Русские переводы для подсказок
+        const translations = {
+            days: {
+                poniedziałek: 'понедельник',
+                wtorek: 'вторник',
+                środa: 'среда',
+                czwartek: 'четверг',
+                piątek: 'пятница',
+                sobota: 'суббота',
+                niedziela: 'воскресенье'
+            },
+            months: {
+                styczeń: 'январь',
+                luty: 'февраль',
+                marzec: 'март',
+                kwiecień: 'апрель',
+                maj: 'май',
+                czerwiec: 'июнь',
+                lipiec: 'июль',
+                sierpień: 'август',
+                wrzesień: 'сентябрь',
+                październik: 'октябрь',
+                listopad: 'ноябрь',
+                grudzień: 'декабрь'
+            },
+            seasons: {
+                wiosna: 'весна',
+                lato: 'лето',
+                jesień: 'осень',
+                zima: 'зима'
+            }
+        };
+
+        // Вспомогательная функция для определения сезона по месяцу
+        function getSeasonForMonth(month) {
+            for (const [season, months] of Object.entries(gameData.seasonMonths)) {
+                if (months.includes(month)) {
+                    return season;
+                }
+            }
+            return 'wiosna';
+        }
+
+        // Состояние игры
+        const gameState = {
+            currentTab: 'days',
+            currentMode: null,
+            score: 0,
+            streak: 0,
+            correctAnswers: 0,
+            totalQuestions: 0,
+            currentQuestionIndex: 0,
+            questions: [],
+            timeElapsed: 0,
+            timerInterval: null,
+            isGameActive: false
+        };
+
+        // Элементы DOM
+        const elements = {
+            tabs: document.querySelectorAll('.tab'),
+            tabContents: document.querySelectorAll('.tab-content'),
+            gameScreen: document.getElementById('game-screen'),
+            resultScreen: document.getElementById('result-screen'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            dragContainer: document.getElementById('drag-container'),
+            dropZone: document.getElementById('drop-zone'),
+            feedback: document.getElementById('feedback'),
+            nextBtn: document.getElementById('next-btn'),
+            restartBtn: document.getElementById('restart-btn'),
+            progressFill: document.getElementById('progress-fill'),
+            scoreEl: document.getElementById('score'),
+            streakEl: document.getElementById('streak'),
+            correctEl: document.getElementById('correct'),
+            timerEl: document.getElementById('timer'),
+            finalScore: document.getElementById('final-score'),
+            resultMessage: document.getElementById('result-message'),
+            playAgainBtn: document.getElementById('play-again-btn'),
+            backToMenuBtn: document.getElementById('back-to-menu-btn')
+        };
+
+        // Инициализация
+        function init() {
+            setupEventListeners();
+            updateStats();
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Переключение вкладок
+            elements.tabs.forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // Выбор режима игры
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.addEventListener('click', () => startGame(card.dataset.mode));
+            });
+
+            // Кнопки управления
+            elements.nextBtn.addEventListener('click', nextQuestion);
+            elements.restartBtn.addEventListener('click', resetGame);
+            elements.playAgainBtn.addEventListener('click', restartGame);
+            elements.backToMenuBtn.addEventListener('click', backToMenu);
+        }
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            gameState.currentTab = tabName;
+            
+            // Обновление активной вкладки
+            elements.tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+
+            // Показ соответствующего контента
+            elements.tabContents.forEach(content => {
+                content.style.display = content.id === `${tabName}-tab` ? 'block' : 'none';
+            });
+
+            // Скрытие экрана игры если он виден
+            elements.gameScreen.style.display = 'none';
+            elements.resultScreen.style.display = 'none';
+        }
+
+        // Начало игры
+        function startGame(mode) {
+            gameState.currentMode = mode;
+            gameState.isGameActive = true;
+            gameState.currentQuestionIndex = 0;
+            gameState.questions = generateQuestions(mode);
+            gameState.totalQuestions = gameState.questions.length;
+            
+            // Скрытие меню, показ игры
+            document.querySelector(`#${gameState.currentTab}-tab`).style.display = 'none';
+            elements.gameScreen.style.display = 'block';
+            elements.resultScreen.style.display = 'none';
+            
+            // Запуск таймера
+            startTimer();
+            
+            // Показ первого вопроса
+            showQuestion();
+        }
+
+        // Генерация вопросов
+        function generateQuestions(mode) {
+            let questions = [];
+            
+            switch(mode) {
+                case 'order':
+                case 'monthsOrder':
+                    questions = generateOrderQuestions(mode);
+                    break;
+                case 'beforeAfter':
+                    questions = generateBeforeAfterQuestions();
+                    break;
+                case 'activities':
+                    questions = generateActivitiesQuestions();
+                    break;
+                case 'quiz':
+                case 'monthsQuiz':
+                    questions = generateQuizQuestions(mode);
+                    break;
+                case 'associations':
+                    questions = generateAssociationQuestions();
+                    break;
+                case 'seasonMatch':
+                    questions = generateSeasonMatchQuestions();
+                    break;
+                case 'oddOneOut':
+                    questions = generateOddOneOutQuestions();
+                    break;
+                case 'connect':
+                    questions = generateConnectQuestions();
+                    break;
+                case 'situations':
+                    questions = generateSituationQuestions();
+                    break;
+                case 'visual':
+                    questions = generateVisualQuestions();
+                    break;
+            }
+            
+            // Перемешивание вопросов
+            return shuffleArray(questions).slice(0, 10);
+        }
+
+        // Генератор вопросов "Месяц → сезон"
+        function generateSeasonMatchQuestions() {
+            const questions = [];
+            
+            // Тип 1: Сопоставление месяца с временем года
+            const randomMonth = gameData.months[Math.floor(Math.random() * gameData.months.length)];
+            const correctSeason = getSeasonForMonth(randomMonth);
+            
+            // Получаем другие сезоны для вариантов ответов
+            const otherSeasons = gameData.seasons.filter(season => season !== correctSeason);
+            const randomSeasons = shuffleArray([...otherSeasons]).slice(0, 2);
+            
+            const options = shuffleArray([correctSeason, ...randomSeasons]);
+            
+            questions.push({
+                type: 'single',
+                question: `К какому времени года относится месяц "${randomMonth}" (${translations.months[randomMonth]})?`,
+                options: options,
+                answer: correctSeason,
+                feedback: `Правильно! ${randomMonth} (${translations.months[randomMonth]}) относится к ${correctSeason} (${translations.seasons[correctSeason]})`
+            });
+            
+            // Тип 2: Выбор месяца для определенного сезона
+            const randomSeason = gameData.seasons[Math.floor(Math.random() * gameData.seasons.length)];
+            const seasonMonths = [...gameData.seasonMonths[randomSeason]];
+            const correctMonth = seasonMonths[Math.floor(Math.random() * seasonMonths.length)];
+            
+            // Получаем месяцы не из этого сезона
+            const otherMonths = gameData.months.filter(month => 
+                !gameData.seasonMonths[randomSeason].includes(month)
+            );
+            const randomMonths = shuffleArray([...otherMonths]).slice(0, 2);
+            
+            const monthOptions = shuffleArray([correctMonth, ...randomMonths]);
+            
+            questions.push({
+                type: 'single',
+                question: `Какой месяц относится к времени года "${randomSeason}" (${translations.seasons[randomSeason]})?`,
+                options: monthOptions,
+                answer: correctMonth,
+                feedback: `Верно! ${correctMonth} (${translations.months[correctMonth]}) относится к ${randomSeason} (${translations.seasons[randomSeason]})`
+            });
+            
+            return shuffleArray(questions);
+        }
+
+        // Показ вопроса
+        function showQuestion() {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            elements.questionText.textContent = question.question;
+            elements.feedback.style.display = 'none';
+            elements.nextBtn.style.display = 'none';
+            
+            // Обновление прогресса
+            const progress = ((gameState.currentQuestionIndex + 1) / gameState.totalQuestions) * 100;
+            elements.progressFill.style.width = `${progress}%`;
+            
+            // Скрытие всех контейнеров
+            elements.optionsContainer.style.display = 'none';
+            elements.dragContainer.style.display = 'none';
+            elements.dropZone.style.display = 'none';
+            
+            // Показ соответствующего контейнера в зависимости от типа вопроса
+            if (question.type === 'drag') {
+                showDragQuestion(question);
+            } else if (question.type === 'multiple') {
+                showMultipleChoiceQuestion(question);
+            } else {
+                showSingleChoiceQuestion(question);
+            }
+        }
+
+        // Вопросы типа "перетащи и брось"
+        function showDragQuestion(question) {
+            elements.dragContainer.innerHTML = '';
+            elements.dropZone.innerHTML = '';
+            elements.dropZone.style.display = 'flex';
+            
+            // Перемешивание элементов
+            const shuffledItems = shuffleArray([...question.items]);
+            
+            // Создание перетаскиваемых элементов
+            shuffledItems.forEach(item => {
+                const dragItem = document.createElement('div');
+                dragItem.className = 'drag-item';
+                dragItem.textContent = item;
+                dragItem.draggable = true;
+                dragItem.dataset.value = item;
+                
+                dragItem.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item);
+                    dragItem.classList.add('dragging');
+                });
+                
+                dragItem.addEventListener('dragend', () => {
+                    dragItem.classList.remove('dragging');
+                });
+                
+                elements.dragContainer.appendChild(dragItem);
+            });
+            
+            elements.dragContainer.style.display = 'flex';
+            
+            // Настройка зоны для перетаскивания
+            elements.dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                elements.dropZone.classList.add('drag-over');
+            });
+            
+            elements.dropZone.addEventListener('dragleave', () => {
+                elements.dropZone.classList.remove('drag-over');
+            });
+            
+            elements.dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                elements.dropZone.classList.remove('drag-over');
+                
+                const item = e.dataTransfer.getData('text/plain');
+                const draggedElement = document.querySelector('.dragging');
+                
+                if (draggedElement) {
+                    elements.dropZone.appendChild(draggedElement);
+                    draggedElement.draggable = false;
+                    
+                    // Проверка ответа после перетаскивания всех элементов
+                    if (elements.dropZone.children.length === question.items.length) {
+                        checkDragAnswer();
+                    }
+                }
+            });
+        }
+
+        // Проверка ответа для drag & drop
+        function checkDragAnswer() {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            const droppedItems = Array.from(elements.dropZone.children).map(el => el.textContent);
+            const isCorrect = JSON.stringify(droppedItems) === JSON.stringify(question.answer);
+            
+            // Подсветка элементов
+            Array.from(elements.dropZone.children).forEach((el, index) => {
+                if (el.textContent === question.answer[index]) {
+                    el.style.backgroundColor = '#E8F5E9';
+                    el.style.borderColor = '#4CAF50';
+                } else {
+                    el.style.backgroundColor = '#FFEBEE';
+                    el.style.borderColor = '#FF6584';
+                }
+            });
+            
+            showFeedback(isCorrect, question.feedback);
+        }
+
+        // Вопросы множественного выбора
+        function showMultipleChoiceQuestion(question) {
+            elements.optionsContainer.innerHTML = '';
+            elements.optionsContainer.style.display = 'grid';
+            
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option.text;
+                button.dataset.correct = option.correct;
+                
+                button.addEventListener('click', () => {
+                    // Блокировка всех кнопок
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.disabled = true;
+                    });
+                    
+                    // Показ правильных ответов
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        if (btn.dataset.correct === 'true') {
+                            btn.classList.add('correct');
+                        } else if (btn === button && !option.correct) {
+                            btn.classList.add('incorrect');
+                        }
+                    });
+                    
+                    const selectedCorrect = option.correct;
+                    showFeedback(selectedCorrect, question.feedback);
+                });
+                
+                elements.optionsContainer.appendChild(button);
+            });
+        }
+
+        // Вопросы одиночного выбора
+        function showSingleChoiceQuestion(question) {
+            elements.optionsContainer.innerHTML = '';
+            elements.optionsContainer.style.display = 'grid';
+            
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                
+                button.addEventListener('click', () => {
+                    // Блокировка всех кнопок
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.disabled = true;
+                    });
+                    
+                    const isCorrect = option === question.answer;
+                    
+                    // Подсветка кнопок
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        if (btn.textContent === question.answer) {
+                            btn.classList.add('correct');
+                        } else if (btn === button && !isCorrect) {
+                            btn.classList.add('incorrect');
+                        }
+                    });
+                    
+                    showFeedback(isCorrect, question.feedback);
+                });
+                
+                elements.optionsContainer.appendChild(button);
+            });
+        }
+
+        // Показ обратной связи
+        function showFeedback(isCorrect, message) {
+            if (isCorrect) {
+                elements.feedback.textContent = `✓ ${message || 'Правильно! Продолжайте в том же духе!'}`;
+                elements.feedback.className = 'feedback correct';
+                gameState.score += 100;
+                gameState.streak++;
+                gameState.correctAnswers++;
+                
+                // Бонус за серию
+                if (gameState.streak >= 3) {
+                    gameState.score += 50;
+                }
+            } else {
+                elements.feedback.textContent = `✗ ${message || 'Не совсем! Попробуйте ещё раз!'}`;
+                elements.feedback.className = 'feedback incorrect';
+                gameState.streak = 0;
+            }
+            
+            elements.feedback.style.display = 'block';
+            elements.nextBtn.style.display = 'block';
+            updateStats();
+        }
+
+        // Следующий вопрос
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex < gameState.totalQuestions) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // Завершение игры
+        function endGame() {
+            gameState.isGameActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            // Расчет итоговой оценки
+            const percentage = (gameState.correctAnswers / gameState.totalQuestions) * 100;
+            let message = '';
+            
+            if (percentage >= 90) message = 'Фантастически! Вы мастер польского календаря! 🏆';
+            else if (percentage >= 70) message = 'Отличный результат! Материал усвоен хорошо! 👍';
+            else if (percentage >= 50) message = 'Хорошо! Немного практики и будет идеально! 💪';
+            else message = 'Первые шаги сделаны! Продолжайте тренироваться! 🌟';
+            
+            elements.finalScore.textContent = `${gameState.score} очков`;
+            elements.resultMessage.textContent = message;
+            
+            elements.gameScreen.style.display = 'none';
+            elements.resultScreen.style.display = 'block';
+        }
+
+        // Генераторы других типов вопросов
+        function generateOrderQuestions(mode) {
+            const items = mode === 'order' ? [...gameData.days] : [...gameData.months];
+            const category = mode === 'order' ? 'дни недели' : 'месяцы';
+            const correctOrder = items.join(', ');
+            
+            return [{
+                type: 'drag',
+                question: mode === 'order' ? 'Расставь дни недели в правильном порядке:' : 'Расположи месяцы в правильном порядке (с января):',
+                items: shuffleArray([...items]),
+                answer: items,
+                feedback: `Правильный порядок ${category}: ${correctOrder}`
+            }];
+        }
+
+        function generateBeforeAfterQuestions() {
+            const randomDay = gameData.days[Math.floor(Math.random() * gameData.days.length)];
+            const dayIndex = gameData.days.indexOf(randomDay);
+            const isBefore = Math.random() > 0.5;
+            
+            let correctAnswer, question;
+            
+            if (isBefore) {
+                correctAnswer = dayIndex === 0 ? gameData.days[6] : gameData.days[dayIndex - 1];
+                question = `Какой день идёт ДО ${randomDay} (${translations.days[randomDay]})?`;
+            } else {
+                correctAnswer = dayIndex === 6 ? gameData.days[0] : gameData.days[dayIndex + 1];
+                question = `Какой день идёт ПОСЛЕ ${randomDay} (${translations.days[randomDay]})?`;
+            }
+            
+            const options = getRandomOptions(correctAnswer, gameData.days.filter(d => d !== randomDay));
+            
+            return [{
+                type: 'single',
+                question: question,
+                options: shuffleArray([correctAnswer, ...options]),
+                answer: correctAnswer,
+                feedback: `Верно! ${isBefore ? 'До' : 'После'} ${randomDay} (${translations.days[randomDay]}) идёт ${correctAnswer} (${translations.days[correctAnswer]})`
+            }];
+        }
+
+        function generateActivitiesQuestions() {
+            const activities = [
+                { day: 'poniedziałek', activity: 'начало рабочей/учебной недели' },
+                { day: 'wtorek', activity: 'второй рабочий день' },
+                { day: 'środa', activity: 'середина недели' },
+                { day: 'czwartek', activity: 'четвертый рабочий день' },
+                { day: 'piątek', activity: 'последний рабочий день недели' },
+                { day: 'sobota', activity: 'день для шопинга и отдыха' },
+                { day: 'niedziela', activity: 'семейный и религиозный день' }
+            ];
+            
+            const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+            const options = getRandomOptions(randomActivity.day, gameData.days.filter(d => d !== randomActivity.day));
+            
+            return [{
+                type: 'single',
+                question: `В какой день недели обычно: ${randomActivity.activity}?`,
+                options: shuffleArray([randomActivity.day, ...options]),
+                answer: randomActivity.day,
+                feedback: `Да! ${randomActivity.activity} - это ${randomActivity.day} (${translations.days[randomActivity.day]})`
+            }];
+        }
+
+        function generateQuizQuestions(mode) {
+            const questions = [];
+            
+            // Для дней недели
+            if (mode === 'quiz') {
+                const quizQuestions = [
+                    {
+                        question: "Какой день недели называют 'началом недели' в Польше?",
+                        options: shuffleArray(['poniedziałek', 'wtorek', 'niedziela', 'piątek']),
+                        answer: 'poniedziałek',
+                        feedback: 'Правильно! Poniedziałek - понедельник, начало недели в Польше'
+                    },
+                    {
+                        question: "В какой день обычно ходят в церковь?",
+                        options: shuffleArray(['sobota', 'niedziela', 'piątek', 'czwartek']),
+                        answer: 'niedziela',
+                        feedback: 'Верно! Niedziela - воскресенье, традиционный день для посещения церкви'
+                    }
+                ];
+                
+                questions.push(...quizQuestions);
+            }
+            
+            // Для месяцев
+            if (mode === 'monthsQuiz') {
+                const monthsQuiz = [
+                    {
+                        question: "Какой месяц начинается с буквы 'M' и имеет 31 день?",
+                        options: shuffleArray(['marzec', 'maj', 'lipiec', 'luty']),
+                        answer: 'maj',
+                        feedback: 'Правильно! Maj (май) начинается на M и имеет 31 день'
+                    },
+                    {
+                        question: "В каком месяце самое короткое количество дней?",
+                        options: shuffleArray(['luty', 'kwiecień', 'listopad', 'czerwiec']),
+                        answer: 'luty',
+                        feedback: 'Верно! Luty (февраль) самый короткий месяц'
+                    }
+                ];
+                
+                questions.push(...monthsQuiz);
+            }
+            
+            return questions.map(q => ({
+                type: 'single',
+                ...q
+            }));
+        }
+
+        function generateAssociationQuestions() {
+            const associations = [
+                {
+                    description: 'Месяц с самым коротким днём и самым длинным вечером',
+                    month: 'grudzień',
+                    feedback: 'Правильно! Grudzień (декабрь) - месяц зимнего солнцестояния'
+                },
+                {
+                    description: 'Месяц начала учебного года',
+                    month: 'wrzesień',
+                    feedback: 'Верно! Wrzesień (сентябрь) - начало учебного года в Польше'
+                },
+                {
+                    description: 'Месяц летних каникул и отпусков',
+                    month: 'lipiec',
+                    feedback: 'Да! Lipiec (июль) - пик летнего сезона'
+                }
+            ];
+            
+            const randomAssoc = associations[Math.floor(Math.random() * associations.length)];
+            const options = getRandomOptions(randomAssoc.month, gameData.months.filter(m => m !== randomAssoc.month));
+            
+            return [{
+                type: 'single',
+                question: `Какой месяц: ${randomAssoc.description}?`,
+                options: shuffleArray([randomAssoc.month, ...options]),
+                answer: randomAssoc.month,
+                feedback: randomAssoc.feedback
+            }];
+        }
+
+        function generateOddOneOutQuestions() {
+            const seasonsItems = {
+                wiosna: ['kwiaty', 'deszcz', 'topnienie śniegu', 'żniwa'],
+                lato: ['słońce', 'wakacje', 'plaża', 'śnieg'],
+                jesień: ['liście', 'kasztany', 'powrót do szkoły', 'kwitnienie'],
+                zima: ['śnieg', 'mróz', 'narty', 'kąpiel w morzu']
+            };
+            
+            const randomSeason = gameData.seasons[Math.floor(Math.random() * gameData.seasons.length)];
+            const items = seasonsItems[randomSeason];
+            
+            return [{
+                type: 'single',
+                question: `Что НЕ относится к времени года "${randomSeason}" (${translations.seasons[randomSeason]})?\n${items.join(', ')}`,
+                options: items,
+                answer: items[items.length - 1],
+                feedback: `Правильно! ${items[items.length - 1]} не относится к ${randomSeason}`
+            }];
+        }
+
+        function generateConnectQuestions() {
+            const randomSeason = gameData.seasons[Math.floor(Math.random() * gameData.seasons.length)];
+            const seasonMonths = gameData.seasonMonths[randomSeason];
+            
+            // Берем 2 месяца из этого сезона и 1 из другого
+            const correctMonths = shuffleArray([...seasonMonths]).slice(0, 2);
+            const otherSeasons = gameData.seasons.filter(s => s !== randomSeason);
+            const randomOtherSeason = otherSeasons[Math.floor(Math.random() * otherSeasons.length)];
+            const wrongMonth = gameData.seasonMonths[randomOtherSeason][0];
+            
+            const options = shuffleArray([...correctMonths, wrongMonth]);
+            
+            return [{
+                type: 'multiple',
+                question: `Какие месяцы относятся к времени года "${randomSeason}" (${translations.seasons[randomSeason]})?`,
+                options: options.map(month => ({
+                    text: month,
+                    correct: correctMonths.includes(month)
+                })),
+                feedback: `Правильные месяцы для ${randomSeason}: ${correctMonths.join(', ')}`
+            }];
+        }
+
+        function generateSituationQuestions() {
+            const situations = [
+                {
+                    situation: 'Когда мы обычно катаемся на лыжах?',
+                    season: 'zima',
+                    feedback: 'Правильно! Зимой (zima) катаются на лыжах'
+                },
+                {
+                    situation: 'Когда цветут цветы и распускаются листья?',
+                    season: 'wiosna',
+                    feedback: 'Верно! Весной (wiosna) цветут цветы'
+                },
+                {
+                    situation: 'Когда мы загораем и купаемся в море?',
+                    season: 'lato',
+                    feedback: 'Да! Летом (lato) загорают и купаются'
+                },
+                {
+                    situation: 'Когда падают листья и собирают урожай?',
+                    season: 'jesień',
+                    feedback: 'Правильно! Осенью (jesień) падают листья'
+                }
+            ];
+            
+            const randomSituation = situations[Math.floor(Math.random() * situations.length)];
+            const options = getRandomOptions(randomSituation.season, gameData.seasons.filter(s => s !== randomSituation.season));
+            
+            return [{
+                type: 'single',
+                question: randomSituation.situation,
+                options: shuffleArray([randomSituation.season, ...options]),
+                answer: randomSituation.season,
+                feedback: randomSituation.feedback
+            }];
+        }
+
+        function generateVisualQuestions() {
+            const visualDescriptions = [
+                {
+                    description: 'Снег, мороз, санки, горячий шоколад',
+                    season: 'zima',
+                    feedback: 'Правильно! Это зима (zima)'
+                },
+                {
+                    description: 'Солнце, пляж, мороженое, отпуск',
+                    season: 'lato',
+                    feedback: 'Верно! Это лето (lato)'
+                },
+                {
+                    description: 'Цветы, дождь, зонтик, распускающиеся почки',
+                    season: 'wiosna',
+                    feedback: 'Да! Это весна (wiosna)'
+                },
+                {
+                    description: 'Листья, грибы, дождь, сбор урожая',
+                    season: 'jesień',
+                    feedback: 'Правильно! Это осень (jesień)'
+                }
+            ];
+            
+            const randomVisual = visualDescriptions[Math.floor(Math.random() * visualDescriptions.length)];
+            const options = getRandomOptions(randomVisual.season, gameData.seasons.filter(s => s !== randomVisual.season));
+            
+            return [{
+                type: 'single',
+                question: `Какое время года описывают эти слова: ${randomVisual.description}?`,
+                options: shuffleArray([randomVisual.season, ...options]),
+                answer: randomVisual.season,
+                feedback: randomVisual.feedback
+            }];
+        }
+
+        // Вспомогательные функции
+        function shuffleArray(array) {
+            return [...array].sort(() => Math.random() - 0.5);
+        }
+
+        function getRandomOptions(correct, pool, count = 3) {
+            const shuffled = shuffleArray([...pool]);
+            return shuffled.slice(0, count);
+        }
+
+        function startTimer() {
+            gameState.timeElapsed = 0;
+            clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeElapsed++;
+                elements.timerEl.textContent = `Время: ${gameState.timeElapsed}с`;
+            }, 1000);
+        }
+
+        function updateStats() {
+            elements.scoreEl.textContent = gameState.score;
+            elements.streakEl.textContent = gameState.streak;
+            elements.correctEl.textContent = gameState.correctAnswers;
+        }
+
+        function resetGame() {
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.correctAnswers = 0;
+            gameState.timeElapsed = 0;
+            updateStats();
+            
+            clearInterval(gameState.timerInterval);
+            elements.timerEl.textContent = 'Время: 0с';
+            
+            backToMenu();
+        }
+
+        function restartGame() {
+            resetGame();
+            startGame(gameState.currentMode);
+        }
+
+        function backToMenu() {
+            elements.gameScreen.style.display = 'none';
+            elements.resultScreen.style.display = 'none';
+            document.querySelector(`#${gameState.currentTab}-tab`).style.display = 'block';
+        }
+
+        // Запуск игры при загрузке страницы
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
